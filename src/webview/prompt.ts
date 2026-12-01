@@ -1,5 +1,6 @@
 import { elements } from './dom';
 import { floating } from './floating-setup';
+import { playCloseAnimation } from './ghost';
 
 /**
  * Une saisie, dans un volet qui se déplie à côté du menu où l'on vient de cliquer —
@@ -30,6 +31,7 @@ export function cancelField(): void {
   const resolve = pending;
   pending = null;
   openTitle = null;
+  playCloseAnimation(elements.field);
   elements.field.hidden = true;
   elements.field.textContent = '';
   resolve?.(null);
@@ -113,6 +115,7 @@ export function askFields(title: string, fields: FieldSpec[], options: Options =
       }
       pending = null;
       openTitle = null;
+      playCloseAnimation(card);
       card.hidden = true;
       card.textContent = '';
       resolve(values);

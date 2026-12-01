@@ -203,6 +203,53 @@ const TINTED: CsvTheme[] = [
   tinted('mint', 'Mint', [160, 150, 170, 140, 180, 130], PASTEL, '#0F2B24', '#D6F0E6'),
 ];
 
+/**
+ * Catppuccin : ses quatre variantes, aux couleurs officielles. Latte est la seule
+ * claire ; Frappé, Macchiato et Mocha, de plus en plus sombres, partagent les mêmes
+ * accents, de plus en plus vifs. Les accents sont rangés par teinte, en boucle :
+ * une suite de voisins y forme un dégradé (voir catppuccinTheme).
+ */
+const CATPPUCCIN_ORDER = [
+  'red', 'maroon', 'peach', 'yellow', 'green', 'teal', 'sky', 'sapphire', 'blue', 'lavender', 'mauve', 'pink', 'flamingo', 'rosewater',
+] as const;
+type CatppuccinAccent = (typeof CATPPUCCIN_ORDER)[number];
+interface CatppuccinFlavour {
+  name: string;
+  base: string;
+  mantle: string;
+  accents: Record<CatppuccinAccent, string>;
+}
+const LATTE: CatppuccinFlavour = {
+  name: 'Latte', base: '#EFF1F5', mantle: '#E6E9EF',
+  accents: { rosewater: '#DC8A78', flamingo: '#DD7878', pink: '#EA76CB', mauve: '#8839EF', red: '#D20F39', maroon: '#E64553', peach: '#FE640B', yellow: '#DF8E1D', green: '#40A02B', teal: '#179299', sky: '#04A5E5', sapphire: '#209FB5', blue: '#1E66F5', lavender: '#7287FD' },
+};
+const CATPPUCCIN_DARK: CatppuccinFlavour[] = [
+  {
+    name: 'Frappé', base: '#303446', mantle: '#292C3C',
+    accents: { rosewater: '#F2D5CF', flamingo: '#EEBEBE', pink: '#F4B8E4', mauve: '#CA9EE6', red: '#E78284', maroon: '#EA999C', peach: '#EF9F76', yellow: '#E5C890', green: '#A6D189', teal: '#81C8BE', sky: '#99D1DB', sapphire: '#85C1DC', blue: '#8CAAEE', lavender: '#BABBF1' },
+  },
+  {
+    name: 'Macchiato', base: '#24273A', mantle: '#1E2030',
+    accents: { rosewater: '#F4DBD6', flamingo: '#F0C6C6', pink: '#F5BDE6', mauve: '#C6A0F6', red: '#ED8796', maroon: '#EE99A0', peach: '#F5A97F', yellow: '#EED49F', green: '#A6DA95', teal: '#8BD5CA', sky: '#91D7E3', sapphire: '#7DC4E4', blue: '#8AADF4', lavender: '#B7BDF8' },
+  },
+  {
+    name: 'Mocha', base: '#1E1E2E', mantle: '#181825',
+    accents: { rosewater: '#F5E0DC', flamingo: '#F2CDCD', pink: '#F5C2E7', mauve: '#CBA6F7', red: '#F38BA8', maroon: '#EBA0AC', peach: '#FAB387', yellow: '#F9E2AF', green: '#A6E3A1', teal: '#94E2D5', sky: '#89DCEB', sapphire: '#74C7EC', blue: '#89B4FA', lavender: '#B4BEFE' },
+  },
+];
+/** La palette livrée : huit accents francs, deux voisins toujours éloignés. */
+const CATPPUCCIN_PICK: CatppuccinAccent[] = ['mauve', 'peach', 'teal', 'red', 'yellow', 'blue', 'pink', 'green'];
+const MOCHA = CATPPUCCIN_DARK[2];
+
+/**
+ * Un accent de Latte tel qu'il s'écrit sur fond clair. Son vert (#40A02B) se lit
+ * olive : il glisse vers le vert franc, comme les encres des tirages. Les autres
+ * restent tels quels.
+ */
+function latteInk(name: CatppuccinAccent): string {
+  return lightGroundInk(LATTE.accents[name]);
+}
+
 /** Fond uni, texte coloré par colonne. */
 const INKED: CsvTheme[] = [
   inked('syntax', 'Syntax', [210, 28, 140, 285, 48, 175, 330, 95], '#FCFCFD', '#1E1F22'),
@@ -215,6 +262,8 @@ const INKED: CsvTheme[] = [
   // l'ordre du nuancier d'origine mettait parfois deux oranges côte à côte.
   inked('mocha', 'Mocha', [343, 41, 189, 23, 267, 115, 316, 217], '#EFF1F5', '#1E1E2E'),
   inked('frost', 'Frost', [193, 354, 92, 213, 40, 311, 14], '#ECEFF4', '#2E3440'),
+  // Les couleurs exactes de Catppuccin : Latte en thème clair, Mocha en sombre.
+  explicit('catppuccin', 'Catppuccin', CATPPUCCIN_PICK.map(latteInk), CATPPUCCIN_PICK.map((name) => MOCHA.accents[name]), LATTE.base, MOCHA.base),
   // Du ton sur ton : une famille de couleurs qui glisse d'une colonne à l'autre.
   ink('blue-violet', 'Blue to violet', ['#7FB5E6', '#8EA6EC', '#9D98EE', '#AE8BE8', '#BE80DE'], true),
   ink('dusk', 'Dusk', ['#E8C168', '#EDA46B', '#EA8A83', '#D77FA6', '#B282C8'], true, true),
@@ -502,6 +551,9 @@ const SEAMLESS_SHARE = 0.5;
 /** La part des tirages dont les en-têtes de colonnes portent la couleur de leur colonne. */
 const HEAD_INK_SHARE = 0.5;
 
+/** Part des dégradés tirés aux couleurs de Catppuccin (Frappé, Macchiato ou Mocha). */
+const CATPPUCCIN_SHARE = 0.35;
+
 /** Part des tirages qui empruntent le style d'une palette de la liste. */
 const BLEND_SHARE = 0.5;
 
@@ -733,6 +785,56 @@ function blendTheme(id: string, label: string, random: () => number, spectrum = 
 }
 
 /**
+ * Une variante de Catppuccin : une suite d'accents voisins sur le cercle (quatre à
+ * sept), dans un sens ou dans l'autre, aux couleurs exactes d'une variante sombre
+ * tirée au sort et de Latte en thème clair. Fond uni ou voilé, base ou manteau.
+ * Une suite dont deux accents se confondent est retirée ; après trente échecs,
+ * le tirage ordinaire prend le relais.
+ */
+function catppuccinTheme(id: string, label: string, random: () => number): CsvTheme | null {
+  // La variante se tire une fois pour toutes : retirée à chaque essai, Frappé, aux
+  // accents plus soutenus, passait quatre fois plus souvent que Mocha.
+  const flavour = CATPPUCCIN_DARK[Math.floor(random() * CATPPUCCIN_DARK.length)];
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const count = 4 + Math.floor(random() * 4);
+    const start = Math.floor(random() * CATPPUCCIN_ORDER.length);
+    const direction = random() < 0.5 ? 1 : -1;
+    const names = Array.from({ length: count }, (_, i) => CATPPUCCIN_ORDER[(((start + direction * i) % CATPPUCCIN_ORDER.length) + CATPPUCCIN_ORDER.length) % CATPPUCCIN_ORDER.length]);
+    const deep = random() < 0.4;
+    const grounds = { light: deep ? LATTE.mantle : LATTE.base, dark: deep ? flavour.mantle : flavour.base };
+    const veil = random() < 0.4 ? between(0.06, 0.12, random) : undefined;
+    const light = names.map((name) => latteInk(name));
+    const dark = names.map((name) => flavour.accents[name]);
+    const readable = [false, true].every((isDark) => {
+      const list = isDark ? dark : light;
+      const ground = isDark ? grounds.dark : grounds.light;
+      const lab = list.map(toOklab);
+      const gaps = lab.slice(1).map((point, i) => Math.hypot(point[0] - lab[i][0], point[1] - lab[i][1], point[2] - lab[i][2]));
+      return (
+        list.every((ink) => {
+          const cell = veil === undefined ? ground : mixHex(ground, ink, veil);
+          const band = veil === undefined ? shiftBrightness(ground, isDark ? 0.1 : -0.05) : veilBand(ground, ink, veil);
+          return Math.abs(luma(ink) - luma(band)) >= 60 && Math.abs(luma(ink) - luma(cell)) > 60;
+        }) &&
+        list.slice(1).every((ink, i) => apart(list[i], ink) >= MIN_APART && perceived(list[i], ink) >= MIN_TEXT_APART) &&
+        // Un dégradé, pas une juxtaposition : aucun pas ne dépasse la moitié du chemin.
+        Math.max(...gaps) <= gaps.reduce((sum, gap) => sum + gap, 0) / 2
+      );
+    });
+    if (!readable) continue;
+    const sample: Sample = {
+      source: `catppuccin-${flavour.name.toLowerCase().replace('é', 'e')}`,
+      tint: false,
+      ...(veil === undefined ? {} : { veil }),
+      light: { ground: grounds.light, colours: light },
+      dark: { ground: grounds.dark, colours: dark },
+    };
+    return { id, label, hues: dark.map(hueOf), style: VIVID, spread: 0, sample, seamless: random() < SEAMLESS_SHARE, headInk: random() < HEAD_INK_SHARE };
+  }
+  return null;
+}
+
+/**
  * Tire une palette au sort. Un chemin dont deux couleurs successives se
  * confondent — il arrive qu'une promenade pastel soit trop courte — est
  * retracé, plutôt que livré avec deux colonnes jumelles.
@@ -749,6 +851,10 @@ export function randomTheme(
   } else if (roll < SPECTRUM_SHARE + (1 - SPECTRUM_SHARE) * BLEND_SHARE) {
     const blended = blendTheme(id, label, random);
     if (blended) return blended;
+  }
+  if (random() < CATPPUCCIN_SHARE) {
+    const catppuccin = catppuccinTheme(id, label, random);
+    if (catppuccin) return catppuccin;
   }
   let kind: PathKind = 'rise';
   let light: string[] = [];

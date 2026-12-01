@@ -41,6 +41,15 @@ body {
      teintée par le dégradé que JavaScript pose selon la palette choisie. */
   background-color: var(--vscode-editorWidget-background, var(--vscode-editor-background));
   background-image: none;
+  /* Jamais plus étroite que ses boutons : avec une ou deux colonnes, la barre
+     s'aligne sur le tableau, mais le décompte ne se replie pas sur trois lignes
+     et « Raw » ne s'en détache pas. */
+  min-width: max-content;
+}
+
+#toolbar > * {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 #toolbar label {
@@ -1699,7 +1708,8 @@ body.resizing * {
   #menu:not([hidden]),
   #picker:not([hidden]),
   #theme-popup:not([hidden]),
-  #field:not([hidden]) {
+  #field:not([hidden]),
+  #field[data-side]:not([hidden]) {
     animation: none;
   }
 }

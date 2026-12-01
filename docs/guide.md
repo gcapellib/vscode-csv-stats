@@ -269,12 +269,13 @@ Until you click, nothing is decided: the toolbar button and the tick still name
 your current palette, and leaving the picker any way at all — a click elsewhere,
 Escape, the button again — puts it back.
 
-A picker offers **twenty palettes**: coloured background with uniform text,
+A picker offers **twenty-one palettes**: coloured background with uniform text,
 uniform background with text coloured per column the way syntax highlighting does,
 and both at once. Your choice is remembered from one session to the next.
 
 **Random palette**, at the foot of the list, draws a new one on every click:
 coloured text, on a plain background or on one veiled with each column's colour (a light tint, about one draw in five), with or without grid lines between cells and columns (about half each).
+About one draw in eight is a Catppuccin variant: a run of neighbouring accents in the exact colours of Frappé, Macchiato or Mocha, and of Latte in a light theme.
 It applies at once without closing the picker, so you can keep drawing until one
 suits; **Keep** then adds it to your own list, which survives restarts. Drawn
 palettes and kept ones both carry a cross; the ones shipped with the extension do

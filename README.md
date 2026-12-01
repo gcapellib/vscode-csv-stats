@@ -91,7 +91,7 @@ Every version is listed in the [changelog](https://github.com/gcapellib/vscode-c
   correlation of every pair of numeric columns; hover a cell for the coefficient,
   copy the matching seaborn code.
 - **Raw view** — the file exactly as written, each field in its column's colour.
-- **20 palettes**, and random ones to draw —
+- **21 palettes**, and random ones to draw —
   hover to preview on your own data.
 - **Fast** — 100,000 rows scroll smoothly; the file itself is never modified.
 

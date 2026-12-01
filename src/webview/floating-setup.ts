@@ -1,4 +1,5 @@
 import { FloatingManager } from './floating';
+import { playCloseAnimation } from './ghost';
 
 /**
  * Un seul registre pour le menu, le sélecteur de thème et le panneau — voir
@@ -10,6 +11,25 @@ import { FloatingManager } from './floating';
  * en fait du câblage, pas de la mécanique.
  */
 export const floating = new FloatingManager();
+floating.beforeHide = (element) => playCloseAnimation(element as HTMLElement);
+
+/** Le dernier emplacement connu de chaque ancre : une ancre masquée mesure zéro. */
+const lastAnchorBox = new WeakMap<HTMLElement, DOMRect>();
+
+/**
+ * Où se trouve l'ancre. Celle d'un panneau ouvert depuis un menu (« Column details… ») est
+ * une entrée de ce menu, masqué dès l'ouverture : la mesurer plus tard — en dépliant
+ * « More details », par exemple — donnait un rectangle vide, et le panneau filait dans le
+ * coin de la fenêtre. On reprend alors le dernier emplacement où elle était visible.
+ */
+function anchorBox(anchor: HTMLElement): DOMRect {
+  const box = anchor.getBoundingClientRect();
+  if (box.width > 0 || box.height > 0) {
+    lastAnchorBox.set(anchor, box);
+    return box;
+  }
+  return lastAnchorBox.get(anchor) ?? box;
+}
 
 /** Positionne un élément flottant sous son ancre, sans déborder de la fenêtre. */
 export function positionFloating(panel: HTMLElement, anchor: HTMLElement): void {
@@ -19,7 +39,7 @@ export function positionFloating(panel: HTMLElement, anchor: HTMLElement): void 
   panel.style.visibility = 'hidden';
   panel.hidden = false;
   panel.style.maxHeight = '';
-  const box = anchor.getBoundingClientRect();
+  const box = anchorBox(anchor);
   const size = panel.getBoundingClientRect();
   panel.style.left = `${Math.max(4, Math.min(box.left, window.innerWidth - size.width - 8))}px`;
   // Jamais par-dessus le bouton qui l'a ouvert : remonté pour tenir à l'écran,

@@ -2,6 +2,33 @@
 
 Newest first.
 
+## 0.34.0
+
+- **A Catppuccin palette.** Its exact colours: Latte in a light theme, Mocha in a dark one (Latte's green is
+  nudged away from olive).
+- **Catppuccin variants in Random palette.** About one draw in eight now takes a run of neighbouring Catppuccin
+  accents, four to seven, in the colours of Frappé, Macchiato or Mocha, on its base or mantle, plain or veiled.
+
+## 0.33.9
+
+- **Reduced motion now also stills the input pane.** Its direction-specific animation outranked the reduced-motion
+  rule, so it kept unfolding (and rolling up) for people who asked for no motion.
+
+## 0.33.8
+
+- **The toolbar no longer breaks on a small file.** With one or two columns it was squeezed to the table's width:
+  the row count wrapped over three lines and Raw drifted away. It now never gets narrower than its buttons.
+
+## 0.33.7
+
+- **Column details no longer jumps away when you open « More details ».** Opened from a menu entry, the panel
+  lost its anchor once the menu closed and landed in the window's corner; it now keeps its last known position.
+
+## 0.33.6
+
+- **Menus roll up when they close.** Every dropdown (column menu, pickers, theme picker, input pane) now plays its
+  opening animation in reverse instead of vanishing at once.
+
 ## 0.33.5
 
 - **The pandas code reads better with a time column.** The conversion of a time of day to a duration is now set

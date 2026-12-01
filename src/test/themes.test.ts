@@ -36,10 +36,10 @@ function difference(first: string, second: string): number {
 }
 
 describe('palettes', () => {
-  it('en compte vingt, aux identifiants et libellés uniques', () => {
-    assert.equal(THEMES.length, 20);
-    assert.equal(new Set(THEMES.map((theme) => theme.id)).size, 20);
-    assert.equal(new Set(THEMES.map((theme) => theme.label)).size, 20);
+  it('en compte vingt et une, aux identifiants et libellés uniques', () => {
+    assert.equal(THEMES.length, 21);
+    assert.equal(new Set(THEMES.map((theme) => theme.id)).size, 21);
+    assert.equal(new Set(THEMES.map((theme) => theme.label)).size, 21);
   });
 
   it('range chaque palette dans une famille et une seule', () => {
@@ -52,7 +52,7 @@ describe('palettes', () => {
       else if (theme.neutral) familles.encre++;
       else familles.duo++;
     }
-    assert.deepEqual(familles, { fond: 5, encre: 12, duo: 3 });
+    assert.deepEqual(familles, { fond: 5, encre: 13, duo: 3 });
   });
 
   it('gardent leur modèle d’origine', () => {
@@ -393,14 +393,14 @@ describe('palettes tirées au sort', () => {
   it('varie vraiment d’un tirage à l’autre', () => {
     // Le reproche constant : « les thèmes se ressemblent ». Les sept formes de
     // chemin — dont le ton sur ton — doivent toutes sortir, et les mélanges avec le
-    // style d'une palette de la liste, et les arcs-en-ciel, aussi.
+    // style d'une palette de la liste, et les arcs-en-ciel, et les variantes Catppuccin, aussi.
     const vues = new Map<string, number>();
     for (let seed = 1; seed <= 400; seed++) {
       const { sample, blend, spectrum } = randomTheme('d', 'D', seeded(seed * 7 + 1));
-      const key = spectrum ? 'arc-en-ciel' : blend ? 'liste' : String(sample?.source);
+      const key = spectrum ? 'arc-en-ciel' : blend ? 'liste' : String(sample?.source).replace(/^catppuccin-.*/, 'catppuccin');
       vues.set(key, (vues.get(key) ?? 0) + 1);
     }
-    assert.equal(vues.size, 9, [...vues.keys()].sort().join(', '));
+    assert.equal(vues.size, 10, [...vues.keys()].sort().join(', '));
     assert.ok(Math.max(...vues.values()) <= 400 * 0.5, `forme la plus fréquente : ${Math.max(...vues.values())} sur 400`);
   });
 

@@ -30,6 +30,8 @@ export interface FloatingPanel {
 export class FloatingManager {
   /** Appelé après chaque fermeture : le volet de saisie, qui dépend du panneau ouvert, s'y replie. */
   onAnyClose: (() => void) | null = null;
+  /** Appelé juste avant de masquer un panneau : l'animation de fermeture s'y joue. */
+  beforeHide: ((element: FloatingElement) => void) | null = null;
   private panels = new Map<string, FloatingPanel>();
   private openId: string | null = null;
   /**
@@ -70,6 +72,7 @@ export class FloatingManager {
     this.openId = null;
     this.toggleAnchor = null;
     if (!panel) return;
+    this.beforeHide?.(panel.element);
     panel.element.hidden = true;
     panel.onClose?.();
     this.onAnyClose?.();
